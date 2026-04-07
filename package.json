@@ -1,0 +1,25 @@
+{
+  "name": "RedBook",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "ui": "node src/ui/index.js"
+  },
+  "bin": {
+    "redbook": "./bin/redbook.js"
+  },
+  "dependencies": {
+    "@langchain/core": "^0.3.78",
+    "@langchain/langgraph-checkpoint-sqlite": "^0.2.1",
+    "@langchain/openai": "^0.6.16",
+    "dotenv": "^16.4.7",
+    "ink": "^6.8.0",
+    "ink-text-input": "^6.0.0",
+    "langchain": "^0.3.36",
+    "react": "^19.2.4",
+    "zod": "^3.24.2",
+    "zod-to-json-schema": "^3.25.2"
+  }
+}

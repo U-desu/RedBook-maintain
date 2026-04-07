@@ -1,0 +1,11 @@
+{
+  "openai": {
+    "model": "deepseek-v3",
+    "temperature": 0,
+    "maxRetries": 0,
+    "maxTokens": 4000
+  },
+  "agent": {
+    "maxRecursionLimit": 30
+  }
+}

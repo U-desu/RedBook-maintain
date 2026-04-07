@@ -1,0 +1,8 @@
+node_modules/
+.env
+*.log
+.DS_Store
+log/*
+!log/.gitkeep
+local/memory/*
+!local/memory/.gitkeep
