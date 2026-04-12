@@ -6,6 +6,7 @@ import { createInteractiveAgent } from "../agent.js";
 import { handleLelouchLine } from "./lelouchCommands.js";
 import { WelcomePanel } from "./components/WelcomePanel.js";
 import { Message } from "./components/Message.js";
+import { ThinkingIndicator } from "./components/ThinkingIndicator.js";
 
 const h = React.createElement;
 
@@ -66,7 +67,6 @@ export function App() {
     setInput("");
     addMessage("user", trimmed);
 
-    setLoading(true);
     try {
       const le = await handleLelouchLine(trimmed, { applyRecovery });
       if (le.handled) {
@@ -82,13 +82,18 @@ export function App() {
         return;
       }
 
-      const agent = ensureInteractiveAgent();
-      const reply = await agent.ask(trimmed);
-      addMessage("assistant", reply);
+      setLoading(true);
+      try {
+        const agent = ensureInteractiveAgent();
+        const reply = await agent.ask(trimmed);
+        addMessage("assistant", reply);
+      } catch (e) {
+        addMessage("error", e?.message ?? String(e));
+      } finally {
+        setLoading(false);
+      }
     } catch (e) {
       addMessage("error", e?.message ?? String(e));
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -106,7 +111,9 @@ export function App() {
         borderColor: loading ? "gray" : "green",
         paddingX: 1,
       },
-      h(Text, { color: "green" }, loading ? "⏳ " : "› "),
+      loading
+        ? h(ThinkingIndicator, { active: true })
+        : h(Text, { color: "green" }, "› "),
       h(TextInput, {
         value: input,
         onChange: setInput,

@@ -58,6 +58,7 @@ node src/index.js 用一句话自我介绍
 - **`lelouch recovery <checkpoint_ns> [thread_id]`**：绑定本会话要加载/写入的命名空间；之后普通对话才创建 Agent 并续写该 ns。
 - 首词与 `lelouch` 差一个字母且第二词为 `help` / `agent-list` / `recovery` 时，仍按 Lelouch 解析，避免误进 ReAct。
 - 在**首次普通对话**之前不会创建交互式 Agent，因此不会自动生成新的会话 checkpoint。
+- 等待模型回复时，输入行前缀会显示 **Braille 循环动画**（Lelouch 只读命令期间不显示）。
 
 **手动验证建议**：先只输入 `lelouch agent-list` 或 `/lelouch agent-list` 确认有列表且不报错；再 `recovery` 某 ns 后发一条普通消息，检查 `local/memory/checkpoints.sqlite` 仅在该 ns 下增长。
 
