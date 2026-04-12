@@ -22,7 +22,7 @@ function firstHumanSummary(storedMessages) {
             : "";
       const oneLine = String(text).replace(/\s+/g, " ").trim();
       if (oneLine) {
-        return oneLine.length > 80 ? `${oneLine.slice(0, 80)}…` : oneLine;
+        return oneLine;
       }
     }
   }
@@ -85,12 +85,10 @@ export async function listAllCheckpointSessions() {
 }
 
 /**
- * date-{yyyy-MM-dd HH:mm:ss}-对话概要-id-{checkpoint_ns}
- *
- * @param {{ thread_id: string, checkpoint_ns: string, summary: string }} row
  * @param {Date} [now]
+ * @returns {string} `yyyy-MM-dd HH:mm:ss`
  */
-export function formatAgentListLine(row, now = new Date()) {
+export function formatAgentListDateStamp(now = new Date()) {
   const pad = (n) => String(n).padStart(2, "0");
   const yyyy = now.getFullYear();
   const MM = pad(now.getMonth() + 1);
@@ -98,7 +96,17 @@ export function formatAgentListLine(row, now = new Date()) {
   const HH = pad(now.getHours());
   const mm = pad(now.getMinutes());
   const ss = pad(now.getSeconds());
-  const stamp = `${yyyy}-${MM}-${dd} ${HH}:${mm}:${ss}`;
+  return `${yyyy}-${MM}-${dd} ${HH}:${mm}:${ss}`;
+}
+
+/**
+ * date-{yyyy-MM-dd HH:mm:ss}-对话概要-id-{checkpoint_ns}
+ *
+ * @param {{ thread_id: string, checkpoint_ns: string, summary: string }} row
+ * @param {Date} [now]
+ */
+export function formatAgentListLine(row, now = new Date()) {
+  const stamp = formatAgentListDateStamp(now);
   const safe = String(row.summary ?? "（无摘要）").replace(/\|/g, " ");
   return `date-${stamp}-对话概要-id-${row.checkpoint_ns} thread=${row.thread_id} ${safe}`;
 }

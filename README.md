@@ -54,11 +54,12 @@ node src/index.js 用一句话自我介绍
 
 在 `npm run ui` 交互界面中：
 
-- **`/lelouch agent-list`**：只读列出库中 `checkpoint_ns`（行格式含 `date-…-对话概要-id-…`）。
-- **`/lelouch recovery <checkpoint_ns> [thread_id]`**：绑定本会话要加载/写入的命名空间；之后普通对话才创建 Agent 并续写该 ns。
+- **`lelouch agent-list`**（行首可写 `/lelouch`，`/` 可省略）：只读列出库中 `checkpoint_ns`；终端内分行展示 id、thread、对话概要，并含 `date-…-对话概要-id-…` 片段。
+- **`lelouch recovery <checkpoint_ns> [thread_id]`**：绑定本会话要加载/写入的命名空间；之后普通对话才创建 Agent 并续写该 ns。
+- 首词与 `lelouch` 差一个字母且第二词为 `help` / `agent-list` / `recovery` 时，仍按 Lelouch 解析，避免误进 ReAct。
 - 在**首次普通对话**之前不会创建交互式 Agent，因此不会自动生成新的会话 checkpoint。
 
-**手动验证建议**：先只输入 `/lelouch agent-list` 确认有列表且不报错；再 `recovery` 某 ns 后发一条普通消息，检查 `local/memory/checkpoints.sqlite` 仅在该 ns 下增长。
+**手动验证建议**：先只输入 `lelouch agent-list` 或 `/lelouch agent-list` 确认有列表且不报错；再 `recovery` 某 ns 后发一条普通消息，检查 `local/memory/checkpoints.sqlite` 仅在该 ns 下增长。
 
 ### 目录说明
 

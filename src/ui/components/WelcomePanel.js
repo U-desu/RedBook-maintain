@@ -19,7 +19,7 @@ export function WelcomePanel() {
     h(
       Text,
       { dimColor: true },
-      "短期记忆：首次真正对话才连库；/lelouch agent-list 只读；/lelouch recovery <ns> 绑定后再聊。"
+      "短期记忆：首次真正对话才连库；lelouch agent-list 只读（行首 / 可省略）；recovery <ns> 绑定后再聊。"
     )
   );
 }

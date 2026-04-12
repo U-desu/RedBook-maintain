@@ -70,7 +70,15 @@ export function App() {
     try {
       const le = await handleLelouchLine(trimmed, { applyRecovery });
       if (le.handled) {
-        addMessage("assistant", (le.replyLines ?? []).join("\n"));
+        if (le.replyKind === "agent-list" && le.agentList) {
+          addMessage("assistant", "", {
+            kind: "agent-list",
+            generatedAt: le.agentList.generatedAt,
+            rows: le.agentList.rows,
+          });
+        } else {
+          addMessage("assistant", (le.replyLines ?? []).join("\n"));
+        }
         return;
       }
 
