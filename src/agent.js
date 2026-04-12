@@ -111,18 +111,25 @@ export async function runAgent(userText) {
 /**
  * 交互式会话：跨多轮用户输入共享同一条 message 历史（参考里 messages 数组在 stdin 循环外常驻）。
  * 首轮会先打入 SystemMessage，之后每轮只追加 HumanMessage + 内层产生的 AI/Tool。
+ *
+ * @param {{ threadId?: string, taskRunId?: string }} [options]
+ *        taskRunId 即 checkpoint_ns；不传则读环境变量或自动生成 `ui-…`。
  */
-export function createInteractiveAgent() {
+export function createInteractiveAgent(options = {}) {
   ensureToolSpecsLogged();
   assertApiKey();
 
   const { modelWithTools, toolsByName } = getBoundModelAndTools();
-  const threadId = process.env.MEMORY_THREAD_ID?.trim() || "default";
+  const threadId =
+    typeof options.threadId === "string" && options.threadId.trim()
+      ? options.threadId.trim()
+      : process.env.MEMORY_THREAD_ID?.trim() || "default";
   // 记忆层：在同一 thread_id 内，用 checkpoint_ns 隔离“每个 UI 会话（进程）”。
-  // 默认每次启动 UI 生成一次 sessionRunId；若设置 MEMORY_TASK_RUN_ID 则可恢复指定会话。
   const sessionRunId =
-    process.env.MEMORY_TASK_RUN_ID?.trim() ||
-    `ui-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+    typeof options.taskRunId === "string" && options.taskRunId.trim()
+      ? options.taskRunId.trim()
+      : process.env.MEMORY_TASK_RUN_ID?.trim() ||
+        `ui-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const memory = new SqliteShortTermMemory(threadId, sessionRunId);
   const messages = [];
   const initPromise = (async () => {

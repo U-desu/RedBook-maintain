@@ -50,6 +50,16 @@ node src/index.js 用一句话自我介绍
 - `MEMORY_THREAD_ID`: 固定会话 thread
 - `MEMORY_TASK_RUN_ID`: 手动指定会话 runId（`checkpoint_ns`）；不填则每次启动 UI 自动生成。若在多次启动中设置相同值，可跨进程恢复同一会话。
 
+### Ink UI：`/lelouch` 命令（不走 LLM）
+
+在 `npm run ui` 交互界面中：
+
+- **`/lelouch agent-list`**：只读列出库中 `checkpoint_ns`（行格式含 `date-…-对话概要-id-…`）。
+- **`/lelouch recovery <checkpoint_ns> [thread_id]`**：绑定本会话要加载/写入的命名空间；之后普通对话才创建 Agent 并续写该 ns。
+- 在**首次普通对话**之前不会创建交互式 Agent，因此不会自动生成新的会话 checkpoint。
+
+**手动验证建议**：先只输入 `/lelouch agent-list` 确认有列表且不报错；再 `recovery` 某 ns 后发一条普通消息，检查 `local/memory/checkpoints.sqlite` 仅在该 ns 下增长。
+
 ### 目录说明
 
 | 路径 | 说明 |

@@ -19,7 +19,7 @@ export function WelcomePanel() {
     h(
       Text,
       { dimColor: true },
-      "短期记忆：thread_id 固定；每次发送默认生成新的 checkpoint_ns（任务隔离）。"
+      "短期记忆：首次真正对话才连库；/lelouch agent-list 只读；/lelouch recovery <ns> 绑定后再聊。"
     )
   );
 }

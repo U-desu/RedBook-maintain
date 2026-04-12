@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useRef, useState } from "react";
 import { Box, Text, useApp, useInput } from "ink";
 import TextInput from "ink-text-input";
 
 import { createInteractiveAgent } from "../agent.js";
+import { handleLelouchLine } from "./lelouchCommands.js";
 import { WelcomePanel } from "./components/WelcomePanel.js";
 import { Message } from "./components/Message.js";
 
@@ -11,7 +12,12 @@ const h = React.createElement;
 export function App() {
   const { exit } = useApp();
 
-  const agent = useMemo(() => createInteractiveAgent(), []);
+  const agentRef = useRef(null);
+  const generatedRunIdRef = useRef(null);
+  const [sessionPrefs, setSessionPrefs] = useState({
+    threadId: null,
+    taskRunId: null,
+  });
 
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
@@ -25,6 +31,34 @@ export function App() {
     setMessages((prev) => [...prev, { type, text, meta }]);
   };
 
+  function applyRecovery({ taskRunId, threadId }) {
+    setSessionPrefs({
+      taskRunId,
+      threadId: threadId ?? null,
+    });
+    agentRef.current = null;
+    generatedRunIdRef.current = null;
+  }
+
+  function ensureInteractiveAgent() {
+    const threadId =
+      sessionPrefs.threadId ??
+      (process.env.MEMORY_THREAD_ID?.trim() || "default");
+
+    let taskRunId = sessionPrefs.taskRunId;
+    if (taskRunId == null || taskRunId === "") {
+      if (!generatedRunIdRef.current) {
+        generatedRunIdRef.current = `ui-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+      }
+      taskRunId = generatedRunIdRef.current;
+    }
+
+    if (!agentRef.current) {
+      agentRef.current = createInteractiveAgent({ threadId, taskRunId });
+    }
+    return agentRef.current;
+  }
+
   const handleSubmit = async (text) => {
     const trimmed = String(text ?? "").trim();
     if (!trimmed || loading) return;
@@ -34,6 +68,13 @@ export function App() {
 
     setLoading(true);
     try {
+      const le = await handleLelouchLine(trimmed, { applyRecovery });
+      if (le.handled) {
+        addMessage("assistant", (le.replyLines ?? []).join("\n"));
+        return;
+      }
+
+      const agent = ensureInteractiveAgent();
       const reply = await agent.ask(trimmed);
       addMessage("assistant", reply);
     } catch (e) {
@@ -69,4 +110,3 @@ export function App() {
 
   return h(Box, { flexDirection: "column", padding: 1 }, ...children);
 }
-
